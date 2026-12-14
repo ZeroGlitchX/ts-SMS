@@ -28,3 +28,4 @@ scripts/
 *.mjs
 tests/
 *.mjs
+.gitignore
