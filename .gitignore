@@ -1,0 +1,30 @@
+# Local cartridges, firmware and emulator data
+roms/
+bios/
+firmware/
+*.[sS][mM][sS]
+*.[gG][gG]
+*.[sS][gG]
+*.[bB][iI][nN]
+*.sav
+*.srm
+*.state
+*.state[0-9]*
+saves/
+states/
+
+# Dependencies, build output and local configuration
+node_modules/
+dist/
+.cache/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+.DS_Store
+
+scripts/
+*.mjs
+tests/
+*.mjs
