@@ -13,6 +13,8 @@ firmware/
 saves/
 states/
 
+.gitignore
+
 # Dependencies, build output and local configuration
 node_modules/
 dist/
@@ -28,4 +30,3 @@ scripts/
 *.mjs
 tests/
 *.mjs
-.gitignore
