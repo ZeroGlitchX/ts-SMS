@@ -143,6 +143,7 @@
                         Gamepad
                     </h2>
                     <span id="gamepad" role="status">Not connected</span>
+                    <button id="pad-setup" type="button" aria-haspopup="dialog" aria-controls="pad-dialog">Set up</button>
                 </div>
             </div>
 
@@ -160,5 +161,40 @@
             </div>
         </section>
     </main>
+    <dialog id="pad-dialog" aria-labelledby="pad-heading">
+        <div class="eyebrow"><i aria-hidden="true"></i>Master System</div>
+        <h2 id="pad-heading">Gamepad setup</h2>
+        <div id="pad-options">
+            <div class="row">
+                <label for="pad-player">Player</label>
+                <select id="pad-player">
+                    <option value="0">Player 1</option>
+                    <option value="1">Player 2</option>
+                </select>
+            </div>
+            <label for="pad-select">Controller</label>
+            <select id="pad-select"></select>
+        </div>
+        <div class="pad-monitor">
+            <strong id="pad-name">No controller detected</strong>
+            <span id="pad-signal"></span>
+        </div>
+        <p id="pad-help" role="status"></p>
+        <div id="bindings" aria-label="Button assignments"></div>
+        <div class="pad-footer" id="pad-actions">
+            <button id="pad-test">Test buttons</button>
+            <button id="pad-defaults">Restore defaults</button>
+            <button id="pad-done">Done</button>
+        </div>
+        <div id="button-test" hidden>
+            <div id="test-results" aria-label="Button test results"></div>
+            <div class="pad-footer">
+                <button id="test-cancel">Cancel</button>
+                <button id="test-back">Back</button>
+                <button id="test-skip">Skip</button>
+                <button id="test-apply" hidden>Apply</button>
+            </div>
+        </div>
+    </dialog>
 </body>
 </html>

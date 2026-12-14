@@ -1,34 +1,16 @@
+import { setupGamepads } from "./padSetup.ts";
+
 const codes = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyZ", "KeyX", "Enter"];
 const controls = ["up", "down", "left", "right", "one", "two", "pause", "reset"];
 
-function readGamepad(pad) {
-    if (!pad) return 0;
-    const pressed = index => pad.buttons[index]?.pressed;
-    let bits = 0;
-    if (pressed(12) || pad.axes[1] < -0.5) bits |= 1;
-    if (pressed(13) || pad.axes[1] > 0.5) bits |= 2;
-    if (pressed(14) || pad.axes[0] < -0.5) bits |= 4;
-    if (pressed(15) || pad.axes[0] > 0.5) bits |= 8;
-    if (pressed(0)) bits |= 16;
-    if (pressed(1)) bits |= 32;
-    if (pressed(9)) bits |= 64;
-    if (pressed(8)) bits |= 128;
-    return bits;
-}
-
-function gamepads() {
-    try { return Array.from(navigator.getGamepads?.() ?? []).filter(pad => pad?.connected); }
-    catch { return []; } // Browsers can disable Gamepad through permissions policy.
-}
-
-export function createInput() {
+export function createInput(playback) {
     const buttons = controls.map(name => document.querySelector('[data-pad="' + name + '"]'));
     const labels = codes.map(code => document.querySelector('[data-key="' + code + '"]'));
-    const indicator = document.querySelector("#gamepad");
+    const dialog = document.querySelector("#pad-dialog");
     const sources = new Map();
     let held = 0;
     let taps = 0;
-    let focused = true;
+    let second = 0;
 
     function update(source, bits, cancel = false) {
         const previous = sources.get(source) ?? 0;
@@ -52,11 +34,11 @@ export function createInput() {
 
     function release() {
         for (const key of sources.keys()) update(key, 0);
-        taps = 0;
+        taps = second = 0;
     }
 
     window.addEventListener("keydown", event => {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches?.("input, select, textarea")) return;
+        if (dialog.open || event.altKey || event.ctrlKey || event.metaKey || event.target.matches?.("input, select, textarea")) return;
         if (event.code === "Enter" && event.target.closest?.("button")) return;
         const index = codes.indexOf(event.code);
         if (index < 0) return;
@@ -64,8 +46,7 @@ export function createInput() {
         if (!event.repeat) update(event.code, 1 << index);
     });
     window.addEventListener("keyup", event => update(event.code, 0));
-    window.addEventListener("blur", () => { focused = false; release(); });
-    window.addEventListener("focus", () => { focused = true; });
+    window.addEventListener("blur", release);
 
     for (const [i, button] of buttons.entries()) {
         button.addEventListener("pointerdown", event => {
@@ -88,21 +69,20 @@ export function createInput() {
         button.addEventListener("click", event => { if (event.detail === 0) taps |= 1 << i; });
     }
 
-    function status() {
-        const count = gamepads().length;
-        indicator.textContent = count ? (count === 1 ? "Connected" : count + " connected") : "Not connected";
-    }
-    window.addEventListener("gamepadconnected", status);
-    window.addEventListener("gamepaddisconnected", status);
-    status();
+    setupGamepads({
+        ...playback,
+        output(player, mask) {
+            if (document.body.dataset.state === "paused") mask = 0;
+            if (player === 0) update("pad", mask);
+            else second = mask;
+        }
+    });
 
     function apply(machine) {
-        const pads = focused ? gamepads() : [];
-        update("pad", readGamepad(pads[0]));
         const first = held | taps;
         taps = 0;
         machine.setPad1(first);
-        machine.setPad2(readGamepad(pads[1]));
+        machine.setPad2(second);
         machine.setPauseButton(Boolean(first & 64));
         machine.setResetButton(Boolean(first & 128));
     }

@@ -93,6 +93,16 @@ The on-screen buttons support mouse and multi-touch. Keyboard, touch and the fir
 - **Panel Pause / Resume** freezes or continues emulation. Switching to a hidden tab pauses playback. **Panel Reset** power cycles the machine with the same cartridge and preserves its RAM.
 - **Eject** stops video and sound and returns to standby. The browser remembers theme and volume when local storage is available.
 
+### Gamepad setup
+
+Press a button on each controller, then open **Gamepad → Set up**. Setup pauses a running game. Select **Player 1** or **Player 2** and choose a controller. **Automatic** assigns the first available pad to each open port. A pinned port waits for its controller to reconnect.
+
+The monitor shows the button or axis the browser reports. Choose a slot and press a control to remap it. An occupied input trades places with the old assignment. **Test buttons** walks through the controls one at a time. Release each one before the next, use **Back** to retry or **Skip** for a missing shoulder, then **Apply** to accept the draft. You can assign a shoulder manually to any console button.
+
+**Done** returns to the game. The browser remembers assignments by controller profile when storage is available. **Restore defaults** resets the current profile.
+
+The first pad can operate the console’s Pause and Reset switches. Player 2 has directions and buttons 1 and 2 only.
+
 ## Project layout
 
 | Path | Contents |

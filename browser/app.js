@@ -53,7 +53,12 @@ const cartridge = params.get("mapper") === "codemasters" ? {
 } : {};
 const needsBios = () => params.has("bios") && !cartridge.bios;
 const system = (profile.vdp === "sms2" ? "SMS2" : "SMS") + (profile.timing === "pal" ? " PAL" : "") + (profile.fm ? " FM" : "");
-const player = createPlayer(find("#video"), audio, createInput(), createSaves(showError), profile, failure => {
+const input = createInput({
+    running: () => document.body.dataset.state === "video",
+    suspend,
+    resume: () => { if (document.body.dataset.state === "paused") pause.click(); }
+});
+const player = createPlayer(find("#video"), audio, input, createSaves(showError), profile, failure => {
     showScreen("paused");
     showError("Playback stopped. " + failure.message);
 });
