@@ -12,18 +12,21 @@ The single HTML file includes the emulator, controls, audio, artwork and font. I
 
 ### Build from source
 
-With Node.js 22 and npm, run these commands from the project root.
+With Node.js 22 and npm, check and compile the TypeScript modules from the project root.
 
 ```sh
 npm ci
-npm run build
+npm run typecheck
+npm run build:modules
 ```
 
-Open **`dist/app/index.html`** directly or copy just that file to a static host. Rebuild after editing the source. For development, `npm run preview` builds and serves [the console](http://127.0.0.1:4173/) locally.
+The repository includes the TypeScript source. The standalone packager, preview server, demos and tests live in local `scripts/` and `tests/` directories. For a ready-to-play page, use the download above.
+
+With the local `scripts/build-app.mjs` available, run `npm run build` to generate **`dist/app/index.html`**. Open that file directly or copy it to a static host.
 
 Use the speaker button to mute or unmute. Sound starts after a user gesture. **Pixel**, **Smooth** and **CRT** apply to the picture immediately.
 
-- The file stays on your computer. The browser only reads the file you choose. The [loopback server](scripts/preview.mjs) serves the interface and its bundle. It never serves your ROM directory. Set a different port with `PORT=4180 npm run preview` or stop it with Ctrl+C.
+- The file stays on your computer. The browser only reads the file you choose. With the local tools installed, `npm run preview` serves the interface and its bundle on [localhost](http://127.0.0.1:4173/). It never serves your ROM directory. Set a different port with `PORT=4180 npm run preview` or stop it with Ctrl+C.
 - The loader accepts standard raw and 512-byte-prefixed cartridges with a Sega header. A failed selection leaves the current session intact. The browser saves changed Sega cartridge RAM locally.
 - Gamepad support depends on the browser.
 
@@ -50,16 +53,15 @@ Choose **Run video demo** on the idle console or open [Beacon Point](http://127.
 
 ## Run the core
 
-The default tests and CPU demo generate their cartridges in memory. `npm run typecheck` checks the full TypeScript app, then checks the core without DOM types. `npm run build:modules` compiles all TypeScript modules into `dist/`. Run `npm run build` to also refresh the browser preview and standalone page.
+The default tests and CPU demo generate their cartridges in memory. `npm run typecheck` checks the full TypeScript app, then checks the core without DOM types. `npm run build:modules` compiles all TypeScript modules into `dist/`. The local packager uses these modules for the browser preview and standalone page.
 
 ```sh
 npm ci
 npm run typecheck
-npm test
-npm run demo
+npm run build:modules
 ```
 
-The [demo](scripts/demo.mjs) prints each bus operation in the [ten-byte program](docs/TECHNICAL.md#first-cpu-test). The last two lines should read
+With the local tools installed, `npm run demo` prints each bus operation in the [ten-byte program](docs/TECHNICAL.md#first-cpu-test). The last two lines should read
 
 ```text
 HALT after 38 T-states   SP=$DFF0   A=$5A
@@ -68,13 +70,13 @@ RAM $C100=$5A   mirror $E100=$5A
 
 The program writes once. Both addresses refer to the same RAM byte. See the [core API](docs/TECHNICAL.md#running-the-core) to step through the program or inspect a cartridge. Images up to 48 KiB default to flat mapping. Larger images through 1 MiB use the Sega mapper. Node hosts can use the [state and battery APIs](docs/TECHNICAL.md#persistence-and-replay) to keep their own records.
 
-### Optional checks
+### Optional checks with local tools
 
 - Run `npm run test:z80` after [fetching the pinned reference data](docs/TECHNICAL.md#z80-reference-tests). The regular tests work without that download.
 - Run `npm run test:vdp` with the [assembled SMS diagnostic](docs/VDP-TEST.md). All 55 checks on its three SMS result pages passed.
 - Run `npm run test:suite` with [SMS Test Suite v0.38](docs/PLAYBACK.md#sms-test-suite) for video, input and PSG checks.
 - Run `npm run test:browser` with [Playwright and Chromium](docs/VDP-TEST.md#browser-comparison) to compare native frame bytes against Node and test cartridge replacement, controls, audio and saves on the preview and offline download.
-- Run `npm run smoke -- roms/*.sms` with your own cartridges. The [local check](scripts/smoke.mjs) compares two 300-frame runs per image, including CPU, mapper and VDP state, bus traffic, frame bytes, PCM audio and visible work RAM. `firstPicture` gives the first enabled frame containing multiple colors. A game can reach this point without reaching its title screen.
+- Run `npm run smoke -- roms/*.sms` with your own cartridges. The local check compares two 300-frame runs per image, including CPU, mapper and VDP state, bus traffic, frame bytes, PCM audio and visible work RAM. `firstPicture` gives the first enabled frame containing multiple colors. A game can reach this point without reaching its title screen.
 - Run `npm run compat -- roms/*.sms` for a local JSON report of 120-frame save and replay comparisons. See [reproduction commands](docs/SAVES.md#local-compatibility-report) for clean JSON output and the optional Gearsystem checks.
 
 ## Controls
@@ -108,19 +110,19 @@ The first pad can operate the console’s Pause and Reset switches. Player 2 has
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html) | Console, file picker, settings and keyboard guide |
-| [scripts/build-app.mjs](scripts/build-app.mjs) | Build the preview bundle and portable HTML file |
+| `scripts/build-app.mjs` (local) | Build the preview bundle and portable HTML file |
 | [styles.css](styles.css) | Responsive shell, light and dark themes, display filters |
 | [assets/](assets/) | Original 256 × 192 standby art and local pixel font |
 | [src/](src/) | Cartridge parser, mappers, bus, Z80, VDP, PSG, FM, save formats, replay and demo |
 | [src/main.ts](src/main.ts) | Web app entry point, file selection, settings and UI events |
 | [src/browser.ts](src/browser.ts) | Browser host for frame pacing, video, input, audio and saves |
-| [tests/](tests/) | Generated cartridges, CPU, mapper and video checks, optional reference runners |
+| `tests/` (local) | Generated cartridges, CPU, mapper and video checks, optional reference runners |
 | [docs/PLAN.md](docs/PLAN.md) | Development milestones and how to verify each one |
 | [docs/TECHNICAL.md](docs/TECHNICAL.md) | Implemented behavior, hardware targets and reference material |
 
 ## Check a change
 
-Run `npm run typecheck` and `npm test`. For a browser check, use 1280 × 720 and 390 × 844. Verify the 512 × 384 desktop screen, stacked mobile controls, both themes and all display modes. Start Beacon Point, try an invalid replacement and confirm the demo continues. Test a cartridge with sound before checking pause, mute, reset and eject. Save two different frames in separate slots and reload each after reopening the cartridge.
+Run `npm run typecheck` and `npm run build:modules`. With the local packager and test suite installed, also run `npm test`. For a browser check, use 1280 × 720 and 390 × 844. Verify the 512 × 384 desktop screen, stacked mobile controls, both themes and all display modes. Start Beacon Point, try an invalid replacement and confirm the demo continues. Test a cartridge with sound before checking pause, mute, reset and eject. Save two different frames in separate slots and reload each after reopening the cartridge.
 
 ## Local files and credits
 

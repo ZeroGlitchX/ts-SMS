@@ -8,19 +8,20 @@
 
 [The page](../index.html) displays the 256 × 192 standby image until a completed frame has active video. [CSS](../styles.css) scales it to 512 × 384 when space permits. [The web app](../src/main.ts) reads a selected file into memory. It checks a selection token after the asynchronous read, so a late result cannot override a newer choice or eject. [The browser host](../src/browser.ts) validates a separate machine before stopping the current one. Local storage holds theme, volume and battery records. [The save manager](../src/saves.ts) stores manual slots in IndexedDB.
 
-TypeScript compiles the app and core together using [tsconfig.json](../tsconfig.json). The [build script](../scripts/build-app.mjs) starts at `dist/main.js` and bundles the compiled modules and the CommonJS dependency `fast-sha256` into `dist/app.js` for the preview. It minifies that same code and embeds it with the CSS, local font, standby image and license notices in `dist/app/index.html`. This single file is published as `ts-SMS.html`. The root `index.html` is the development template.
+TypeScript compiles the app and core together using [tsconfig.json](../tsconfig.json). The local build script `scripts/build-app.mjs` starts at `dist/main.js` and bundles the compiled modules and the CommonJS dependency `fast-sha256` into `dist/app.js` for the preview. It minifies that same code and embeds it with the CSS, local font, standby image and license notices in `dist/app/index.html`. This single file is published as `ts-SMS.html`. The root `index.html` is the development template.
 
 ### Running the core
 
-[MasterSystem](../src/masterSystem.ts) coordinates the [cartridge parser](../src/cartridge.ts), [Z80 stepper](../src/z80.ts), memory accesses and instruction timing. The core targets ES2022 without DOM types and uses the locked `fast-sha256` package for fingerprints and integrity checks. After `npm ci` and `npm run build`, run this from the repository root.
+[MasterSystem](../src/masterSystem.ts) coordinates the [cartridge parser](../src/cartridge.ts), [Z80 stepper](../src/z80.ts), memory accesses and instruction timing. The core targets ES2022 without DOM types and uses the locked `fast-sha256` package for fingerprints and integrity checks. After `npm ci` and `npm run build:modules`, run this from the repository root.
 
 ```sh
 node --input-type=module <<'JS'
 import { MasterSystem } from "./dist/masterSystem.js";
-import { firstProgram } from "./tests/fixtures.mjs";
+const rom = new Uint8Array(0x8000);
+rom.set([0xf3, 0x31, 0xf0, 0xdf, 0x3e, 0x5a, 0x32, 0x00, 0xc1, 0x76]);
 
 const sms = new MasterSystem({ trace: event => console.log(event) });
-sms.loadRom(firstProgram());
+sms.loadRom(rom, { allowHeaderless: true });
 for (let i = 0; i < 5; i++) sms.step();
 console.log(sms.getState(), sms.peek(0xe100).toString(16));
 JS
