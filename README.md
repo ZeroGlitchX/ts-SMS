@@ -50,7 +50,7 @@ Choose **Run video demo** on the idle console or open [Beacon Point](http://127.
 
 ## Run the core
 
-The default tests and CPU demo generate their cartridges in memory. The build uses the pinned TypeScript compiler and esbuild. Use `npm run build:modules` to compile just the core for Node.
+The default tests and CPU demo generate their cartridges in memory. `npm run typecheck` checks the full TypeScript app, then checks the core without DOM types. `npm run build:modules` compiles all TypeScript modules into `dist/`. Run `npm run build` to also refresh the browser preview and standalone page.
 
 ```sh
 npm ci
@@ -91,7 +91,7 @@ The on-screen buttons support mouse and multi-touch. Keyboard, touch and the fir
 
 - **Handheld Pause and Reset** send console inputs to the cartridge. The program decides how to respond. Hold Reset long enough for the program to poll it.
 - **Panel Pause / Resume** freezes or continues emulation. Switching to a hidden tab pauses playback. **Panel Reset** power cycles the machine with the same cartridge and preserves its RAM.
-- **Eject** stops video and sound and returns to standby. The browser remembers theme and volume when local storage is available.
+- **Eject** stops video and sound and returns to standby. The browser remembers the theme, display filter and volume when local storage is available.
 
 ### Gamepad setup
 
@@ -110,9 +110,10 @@ The first pad can operate the console’s Pause and Reset switches. Player 2 has
 | [index.html](index.html) | Console, file picker, settings and keyboard guide |
 | [scripts/build-app.mjs](scripts/build-app.mjs) | Build the preview bundle and portable HTML file |
 | [styles.css](styles.css) | Responsive shell, light and dark themes, display filters |
-| [browser/](browser/) | File selection, input, frame pacing, Web Audio, settings and local saves |
 | [assets/](assets/) | Original 256 × 192 standby art and local pixel font |
 | [src/](src/) | Cartridge parser, mappers, bus, Z80, VDP, PSG, FM, save formats, replay and demo |
+| [src/main.ts](src/main.ts) | Web app entry point, file selection, settings and UI events |
+| [src/browser.ts](src/browser.ts) | Browser host for frame pacing, video, input, audio and saves |
 | [tests/](tests/) | Generated cartridges, CPU, mapper and video checks, optional reference runners |
 | [docs/PLAN.md](docs/PLAN.md) | Development milestones and how to verify each one |
 | [docs/TECHNICAL.md](docs/TECHNICAL.md) | Implemented behavior, hardware targets and reference material |

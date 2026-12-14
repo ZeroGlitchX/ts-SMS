@@ -6,7 +6,9 @@
 
 ## What exists today
 
-[The page](../index.html) displays the 256 × 192 standby image until a completed frame has active video. [CSS](../styles.css) scales it to 512 × 384 when space permits. [The browser host](../browser/app.js) reads a selected file into memory. It checks a selection token after the asynchronous read, so a late result cannot override a newer choice or eject. [The player](../browser/player.js) validates a separate machine before stopping the current one. Local storage holds theme, volume and battery records. IndexedDB stores manual slots. The [build script](../scripts/build-app.mjs) writes the preview bundle to `dist/app.js`. It minifies that same code and embeds it with the CSS, local font, standby image and license notices in `dist/app/index.html`. This single file is published as `ts-SMS.html`. The root `index.html` is the development template.
+[The page](../index.html) displays the 256 × 192 standby image until a completed frame has active video. [CSS](../styles.css) scales it to 512 × 384 when space permits. [The web app](../src/main.ts) reads a selected file into memory. It checks a selection token after the asynchronous read, so a late result cannot override a newer choice or eject. [The browser host](../src/browser.ts) validates a separate machine before stopping the current one. Local storage holds theme, volume and battery records. [The save manager](../src/saves.ts) stores manual slots in IndexedDB.
+
+TypeScript compiles the app and core together using [tsconfig.json](../tsconfig.json). The [build script](../scripts/build-app.mjs) starts at `dist/main.js` and bundles the compiled modules and the CommonJS dependency `fast-sha256` into `dist/app.js` for the preview. It minifies that same code and embeds it with the CSS, local font, standby image and license notices in `dist/app/index.html`. This single file is published as `ts-SMS.html`. The root `index.html` is the development template.
 
 ### Running the core
 
@@ -62,7 +64,10 @@ The default profile is an **export Master System I, NTSC, 315-5124 VDP**, with a
 index.html and styles.css
         │
         ▼
-BrowserHost ──── canvas, Web Audio, input devices, storage
+main.ts ──────── file selection, settings, UI events
+        │
+        ▼
+browser.ts ───── canvas, Web Audio, input devices, storage
         │
         ▼
 MasterSystem ◄── Node test runner and trace recorder
@@ -82,7 +87,9 @@ MasterSystem ◄── Node test runner and trace recorder
 | `src/timing.ts` | CPU clocks, lines per frame and counter wrap points |
 | `src/state.ts`, `src/replay.ts` | Versioned binary records and frame input recordings |
 | `src/masterSystem.ts` bus callbacks | Memory enables, controller pins, Reset level and Pause edge |
-| `browser/` | File selection, presentation, audio queue, physical input and UI events |
+| `src/main.ts`, `src/dom.ts` | File selection, settings and UI events |
+| `src/browser.ts`, `src/audio.ts`, `src/saves.ts` | Frame pacing, presentation, audio queue and local saves |
+| `src/input.ts`, `src/padSetup.ts`, `src/padBindings.ts` | Keyboard, touch, pointer and gamepad input and controller mappings |
 
 The machine takes bytes, hardware options and input events. Browser APIs and wall-clock time stay in the host. Headless execution and the page use the same machine. Its optional trace reports time, PC, access kind, address, value and ROM bank. Debug reads must have no device side effects.
 
@@ -239,7 +246,7 @@ The [Sega CPU chapter](https://segaretro.org/images/d/d6/SoftwareReferenceManual
 | Panel Reset | Power-cycle the machine with the same cartridge. Preserve battery-backed RAM. |
 | 1 / Start | One physical input. A game may use button 1 to start. |
 
-[The input adapter](../browser/input.js) merges keyboard keys, captured pointers and standard gamepad buttons. It keeps short taps until the next frame, releases canceled pointers independently and clears held state on blur. The first pad shares player 1 with the keyboard and handheld. The second feeds player 2. Host pause cancels frame pacing and clears scheduled sound. Eject also invalidates pending file reads.
+[The input adapter](../src/input.ts) merges keyboard keys, captured pointers and [gamepad mappings](../src/padSetup.ts). It keeps short taps until the next frame, releases canceled pointers independently and clears held state on blur. The first pad shares player 1 with the keyboard and handheld. The second feeds player 2. Host pause cancels frame pacing and clears scheduled sound. Eject also invalidates pending file reads.
 
 ## Video
 
@@ -286,7 +293,7 @@ Fixed noise clocks shift once per 512, 1,024 or 2,048 CPU cycles. Linked mode us
 
 The core integrates the four channels over exact sample boundaries. A CPU cycle spans 48,000 integer units and a sample spans 3,579,545 units on NTSC or 3,546,893 on PAL. Only complete samples convert to floating point. [Tests](../tests/psg.test.mjs) check identical PCM across block sizes, fractional writes, tone frequency, noise feedback, attenuation and reset.
 
-[Web Audio](../browser/audio.js) starts on a user gesture. It schedules mono chunks with 45 ms of initial lead, clears excessive backlog over 120 ms, filters DC and applies host gain. Muting, pausing, replacing, resetting and ejecting stop and disconnect queued sources. See [the recorded audio trace](PLAYBACK.md#audio-trace).
+[Web Audio](../src/audio.ts) starts on a user gesture. It schedules mono chunks with 45 ms of initial lead, clears excessive backlog over 120 ms, filters DC and applies host gain. Muting, pausing, replacing, resetting and ejecting stop and disconnect queued sources. See [the recorded audio trace](PLAYBACK.md#audio-trace).
 
 ### Optional FM
 
