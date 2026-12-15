@@ -4,6 +4,8 @@ ts-SMS is a TypeScript emulator that runs in a browser. The default configuratio
 
 [Implementation plan](docs/PLAN.md) · [Technical design](docs/TECHNICAL.md) · [Hardware references](docs/TECHNICAL.md#hardware-references)
 
+![ts-SMS in standby with a red sports car at sunset and the two-button Master System controls](docs/console.png)
+
 ## Play a cartridge
 
 [**Download ts-SMS.html**](https://github.com/ZeroGlitchX/ts-SMS/releases/latest/download/ts-SMS.html) and open it in your browser. Choose **Load ROM** or drop your own `.sms` file on the screen. Use the arrow keys, **Z** for 1 / Start, **X** for 2 and **Enter** for console Pause. Choose **Run video demo** to try Beacon Point without a cartridge.
