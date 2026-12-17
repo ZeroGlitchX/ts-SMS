@@ -107,6 +107,12 @@ The monitor shows the button or axis the browser reports. Choose a slot and pres
 
 The first pad can operate the console’s Pause and Reset switches. Player 2 has directions and buttons 1 and 2 only.
 
+## Inside ts-SMS
+
+![The Z80 uses memory and I/O ports to reach cartridge banks, Mode 4 video, controllers and sound. The browser keeps three slots per profile.](assets/sms-architecture.svg)
+
+The Z80 reaches the video and sound chips through I/O ports. The console’s Pause button requests a non-maskable interrupt. The [technical design](docs/TECHNICAL.md) shows how the machine schedules those events.
+
 ## Project layout
 
 | Path | Contents |
