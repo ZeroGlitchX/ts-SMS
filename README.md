@@ -19,10 +19,10 @@ With Node.js 22 and npm, check and compile the TypeScript modules from the proje
 ```sh
 npm ci
 npm run typecheck
-npm run build:modules
+npm run build:preview
 ```
 
-The repository includes the TypeScript source. The standalone packager, preview server, demos and tests live in local `scripts/` and `tests/` directories. For a ready-to-play page, use the download above.
+Open [index.html](index.html) in a browser. The preview bundle includes the modules and their dependencies. The standalone packager, preview server, demos and tests live in local `scripts/` and `tests/` directories. For a ready-to-play page, use the download above.
 
 With the local `scripts/build-app.mjs` available, run `npm run build` to generate **`dist/app/index.html`**. Open that file directly or copy it to a static host.
 
@@ -31,6 +31,12 @@ Use the speaker button to mute or unmute. Sound starts after a user gesture. **P
 - The file stays on your computer. The browser only reads the file you choose. With the local tools installed, `npm run preview` serves the interface and its bundle on [localhost](http://127.0.0.1:4173/). It never serves your ROM directory. Set a different port with `PORT=4180 npm run preview` or stop it with Ctrl+C.
 - The loader accepts standard raw and 512-byte-prefixed cartridges with a Sega header. A failed selection leaves the current session intact. The browser saves changed Sega cartridge RAM locally.
 - Gamepad support depends on the browser.
+
+### Standby artwork
+
+Edit the 256 × 192 [PNG master](assets/standby.png) and export [standby.webp](assets/standby.webp) at the same dimensions. You can choose your own compression in an image editor. For a lossless export, `npm run build:art` uses ImageMagick 7 with WebP support. It checks the dimensions and pixels before replacing the WebP.
+
+Reload `index.html` to see an edited WebP. The preview reads it directly and the local standalone packager embeds its bytes unchanged. Normal builds leave both assets untouched.
 
 ### Save and resume
 
@@ -130,12 +136,12 @@ The Z80 reaches the video and sound chips through I/O ports. The console’s Pau
 
 ## Check a change
 
-Run `npm run typecheck` and `npm run build:modules`. With the local packager and test suite installed, also run `npm test`. For a browser check, use 1280 × 720 and 390 × 844. Verify the 512 × 384 desktop screen, stacked mobile controls, both themes and all display modes. Start Beacon Point, try an invalid replacement and confirm the demo continues. Test a cartridge with sound before checking pause, mute, reset and eject. Save two different frames in separate slots and reload each after reopening the cartridge.
+Run `npm run typecheck` and `npm run build:preview`. With the local packager and test suite installed, also run `npm test`. For a browser check, use 1280 × 720 and 390 × 844. Verify the 512 × 384 desktop screen, stacked mobile controls, both themes and all display modes. Start Beacon Point, try an invalid replacement and confirm the demo continues. Test a cartridge with sound before checking pause, mute, reset and eject. Save two different frames in separate slots and reload each after reopening the cartridge.
 
 ## Local files and credits
 
 Keep local cartridges in `roms/` and any local firmware in `bios/`. Keep these directories, save data and generated output out of version control. Keep tests reproducible with generated fixtures or separately obtained public test programs.
 
-The standby image is [standby.png](assets/standby.png). Press Start 2P is distributed with its [SIL Open Font License](assets/press-start-2p-LICENSE.txt).
+Press Start 2P is distributed with its [SIL Open Font License](assets/press-start-2p-LICENSE.txt).
 
 The optional FM implementation uses instrument data and synthesis adapted from [emu2413](https://github.com/digital-sound-antiques/emu2413/tree/cfcf0386c8bc1eba283cd032c5e27e75ee10d94d) by Mitsutaka Okazaki under the [MIT license](assets/emu2413-LICENSE.txt). The browser bundle includes the notice.

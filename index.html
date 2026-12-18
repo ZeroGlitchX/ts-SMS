@@ -7,7 +7,7 @@
     <title>ts-SMS · Sega Master System</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='1' width='28' height='30' rx='4' fill='%2324272c'/%3E%3Cpath fill='%23ff745f' d='M6 5h20v12H6z'/%3E%3Cpath fill='%23ee2c36' d='M10 18h16v3H8z'/%3E%3Cpath stroke='white' stroke-width='2' d='M6 25h6m-3-3v6m10-3h2m2 0h2'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
-    <script defer src="dist/app.js" onerror="window.addEventListener('DOMContentLoaded', () => document.querySelector('#hint').textContent = 'Build first with npm run build')"></script>
+    <script defer src="dist/app.js" onerror="window.addEventListener('DOMContentLoaded', () => document.querySelector('#hint').textContent = 'Build first with npm run build:preview')"></script>
 </head>
 <body>
     <main class="station">
@@ -20,7 +20,7 @@
 
             <div class="bezel">
                 <div class="screen" data-display="pixel" tabindex="-1">
-                    <img src="assets/standby.png" width="256" height="192" alt="Pixel art of a red sports car overlooking a city at sunset" draggable="false">
+                    <img src="assets/standby.webp" width="256" height="192" alt="Pixel art of a red sports car overlooking a city at sunset" draggable="false">
                     <canvas id="video" width="256" height="192" aria-label="Master System video" hidden></canvas>
                     <button id="open-screen" aria-label="Choose a Master System ROM">
                         <span id="prompt">Insert cartridge</span>
