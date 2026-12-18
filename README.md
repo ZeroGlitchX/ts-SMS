@@ -14,17 +14,19 @@ The single HTML file includes the emulator, controls, audio, artwork and font. I
 
 ### Build from source
 
-With Node.js 22 and npm, check and compile the TypeScript modules from the project root.
+Use Node.js 22 and npm. From the root of a fresh clone of `main`, run
 
 ```sh
 npm ci
 npm run typecheck
-npm run build:preview
+npm run build
 ```
 
-Open [index.html](index.html) in a browser. The preview bundle includes the modules and their dependencies. The standalone packager, preview server, demos and tests live in local `scripts/` and `tests/` directories. For a ready-to-play page, use the download above.
+Open **`dist/ts-SMS.html`** directly in a browser or copy it to another computer. The [packager](scripts/build-app.mjs) embeds the code, styles, font, artwork and license notices. The same offline page is available at `dist/app/index.html`.
 
-With the local `scripts/build-app.mjs` available, run `npm run build` to generate **`dist/app/index.html`**. Open that file directly or copy it to a static host.
+For development, open [index.html](index.html). Run `npm run build:preview` to refresh just the preview after editing [src/](src/). Run `npm run build` to refresh the preview and both standalone files.
+
+The optional preview server, diagnostic scripts and test suite are local development tools.
 
 Use the speaker button to mute or unmute. Sound starts after a user gesture. **Pixel**, **Smooth** and **CRT** apply to the picture immediately.
 
@@ -36,7 +38,7 @@ Use the speaker button to mute or unmute. Sound starts after a user gesture. **P
 
 Edit the 256 × 192 [PNG master](assets/standby.png) and export [standby.webp](assets/standby.webp) at the same dimensions. You can choose your own compression in an image editor. For a lossless export, `npm run build:art` uses ImageMagick 7 with WebP support. It checks the dimensions and pixels before replacing the WebP.
 
-Reload `index.html` to see an edited WebP. The preview reads it directly and the local standalone packager embeds its bytes unchanged. Normal builds leave both assets untouched.
+Reload `index.html` to see an edited WebP. The preview reads it directly and the standalone packager embeds its bytes unchanged. Normal builds leave both assets untouched.
 
 ### Save and resume
 
@@ -61,7 +63,7 @@ Choose **Run video demo** on the idle console or open [Beacon Point](http://127.
 
 ## Run the core
 
-The default tests and CPU demo generate their cartridges in memory. `npm run typecheck` checks the full TypeScript app, then checks the core without DOM types. `npm run build:modules` compiles all TypeScript modules into `dist/`. The local packager uses these modules for the browser preview and standalone page.
+The default tests and CPU demo generate their cartridges in memory. `npm run typecheck` checks the full TypeScript app, then checks the core without DOM types. `npm run build:modules` compiles all TypeScript modules into `dist/`. Both builds use those modules.
 
 ```sh
 npm ci
@@ -124,7 +126,7 @@ The Z80 reaches the video and sound chips through I/O ports. The console’s Pau
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html) | Console, file picker, settings and keyboard guide |
-| `scripts/build-app.mjs` (local) | Build the preview bundle and portable HTML file |
+| [scripts/build-app.mjs](scripts/build-app.mjs) | Package the preview bundle as a portable HTML file |
 | [styles.css](styles.css) | Responsive shell, light and dark themes, display filters |
 | [assets/](assets/) | Original 256 × 192 standby art and local pixel font |
 | [src/](src/) | Cartridge parser, mappers, bus, Z80, VDP, PSG, FM, save formats, replay and demo |
@@ -136,7 +138,7 @@ The Z80 reaches the video and sound chips through I/O ports. The console’s Pau
 
 ## Check a change
 
-Run `npm run typecheck` and `npm run build:preview`. With the local packager and test suite installed, also run `npm test`. For a browser check, use 1280 × 720 and 390 × 844. Verify the 512 × 384 desktop screen, stacked mobile controls, both themes and all display modes. Start Beacon Point, try an invalid replacement and confirm the demo continues. Test a cartridge with sound before checking pause, mute, reset and eject. Save two different frames in separate slots and reload each after reopening the cartridge.
+Run `npm run typecheck` and `npm run build`. With the local test suite installed, also run `npm test`. For a browser check, use 1280 × 720 and 390 × 844. Verify the 512 × 384 desktop screen, stacked mobile controls, both themes and all display modes. Start Beacon Point, try an invalid replacement and confirm the demo continues. Test a cartridge with sound before checking pause, mute, reset and eject. Save two different frames in separate slots and reload each after reopening the cartridge.
 
 ## Local files and credits
 

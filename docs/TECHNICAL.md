@@ -8,7 +8,7 @@
 
 [The page](../index.html) displays the 256 × 192 standby image until a completed frame has active video. [CSS](../styles.css) scales it to 512 × 384 when space permits. [The web app](../src/main.ts) reads a selected file into memory. It checks a selection token after the asynchronous read, so a late result cannot override a newer choice or eject. [The browser host](../src/browser.ts) validates a separate machine before stopping the current one. Local storage holds theme, volume and battery records. [The save manager](../src/saves.ts) stores manual slots in IndexedDB.
 
-TypeScript compiles the app and core together using [tsconfig.json](../tsconfig.json). The local build script `scripts/build-app.mjs` starts at `dist/main.js` and bundles the compiled modules and the CommonJS dependency `fast-sha256` into `dist/app.js` for the preview. It minifies that same code and embeds it with the CSS, local font, standby image and license notices in `dist/app/index.html`. This single file is published as `ts-SMS.html`. The root `index.html` is the development template.
+`npm run build:preview` compiles the app and core using [tsconfig.json](../tsconfig.json). esbuild bundles `dist/main.js` and its dependencies, including `fast-sha256`, into `dist/app.js` for the root [index.html](../index.html). `npm run build` also runs the [packager](../scripts/build-app.mjs), which minifies that bundle and embeds it with the CSS, font, standby image and license notices in `dist/ts-SMS.html` and `dist/app/index.html`.
 
 ### Running the core
 
